@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Audio Crawler</title>
+	<style>
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; }
+		.container { max-width: 720px; margin: 0 auto; }
+		input[type=url] { width: 100%; padding: 0.75rem; font-size: 1rem; }
+		button { padding: 0.6rem 1rem; font-size: 1rem; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Extract songs from a video</h1>
+		<form method="post">
+			{% csrf_token %}
+			<p><input type="url" name="url" placeholder="Paste YouTube or Facebook URL" required /></p>
+			<p><button type="submit">Start</button></p>
+		</form>
+	</div>
+</body>
+</html>

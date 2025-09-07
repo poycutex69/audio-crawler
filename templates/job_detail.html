@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Job {{ job.id }}</title>
+	<style>
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; }
+		.container { max-width: 920px; margin: 0 auto; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Job {{ job.id }}</h1>
+		<p>Status: <span id="status">{{ job.status }}</span></p>
+		<p id="error" style="color:crimson; display: none;"></p>
+		<table id="results" style="display:none;">
+			<thead><tr><th>Time</th><th>Title</th><th>Artist</th><th>Album</th><th>Link</th></tr></thead>
+			<tbody></tbody>
+		</table>
+		<p><a href="/">Back</a></p>
+	</div>
+	<script>
+		const statusEl = document.getElementById('status');
+		const errorEl = document.getElementById('error');
+		const table = document.getElementById('results');
+		const tbody = table.querySelector('tbody');
+		async function poll() {
+			try {
+				const res = await fetch('/api/job/{{ job.id }}/status/');
+				const data = await res.json();
+				statusEl.textContent = data.status;
+				if (data.status === 'failed') {
+					errorEl.style.display = 'block';
+					errorEl.textContent = data.error || 'Failed';
+					return;
+				}
+				if (data.status === 'done' && Array.isArray(data.result)) {
+					table.style.display = '';
+					tbody.innerHTML = '';
+					for (const r of data.result) {
+						const tr = document.createElement('tr');
+						tr.innerHTML = `<td>${r.start_hhmmss}</td><td>${r.title}</td><td>${r.artist}</td><td>${r.album||''}</td><td>${r.link?`<a href="${r.link}" target="_blank">link</a>`:''}</td>`;
+						tbody.appendChild(tr);
+					}
+					return;
+				}
+			} catch (e) {}
+			setTimeout(poll, 1500);
+		}
+		poll();
+	</script>
+</body>
+</html>
